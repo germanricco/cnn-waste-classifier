@@ -4,7 +4,6 @@ image classification data
 """
 
 import os
-
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
@@ -13,27 +12,24 @@ def create_dataloaders(
         test_dir: str,
         transforms: transforms.Compose,
         batch_size: int,
-        num_workers: int
+        num_workers: int = os.cpu_count()
 ):
     """
-    Takes in training and testing directories paths and turns
-    them into Datasets and then into PyTorch DataLoaders
+    Toma las rutas de los directorios de entrenamiento y prueba y los 
+    convierte en Datasets y luego en DataLoaders de PyTorch.
 
     Args:
-        train_dir:
-        test_dir:
-        transform:
-        batch_size:
-        num_workers:
+        train_dir: Ruta al directorio de entrenamiento.
+        test_dir: Ruta al directorio de prueba.
+        transform: Composicion de transformaciones de torchvision.
+        batch_size: Cantidad de muestras por batch.
+        num_workers: Cantidad de subprocesos para la carga de datos.
 
     Returns:
-        A tuple of (train_dataloader, test_dataloader, class_names)
-
-    Example:
-        train_dataloader, test_dataloader, class_names = create_dataloaders()
+        Una tupla de (train_dataloader, test_dataloader, class_names)
     """
 
-    # Create datasets
+    # Crear Datasets
     train_data = datasets.ImageFolder(root=train_dir,
                                       transform=transforms,
                                       target_transform=None)
@@ -41,17 +37,19 @@ def create_dataloaders(
                                       transform=transforms,
                                       target_transform=None)
     
+    # Extraer nombres de las clases
     class_names = train_data.classes
     
-
-    # Create dataloaders
+    # Crear DataLoaders
     train_dataloader = DataLoader(dataset=train_data,
                                   batch_size=batch_size,
                                   num_workers=num_workers,
-                                  shuffle=True)
+                                  shuffle=True,
+                                  pin_memory=True)
     test_dataloader = DataLoader(dataset=test_data,
                                   batch_size=batch_size,
                                   num_workers=num_workers,
-                                  shuffle=False)
+                                  shuffle=False,
+                                  pin_memory=True)
     
     return train_dataloader, test_dataloader, class_names

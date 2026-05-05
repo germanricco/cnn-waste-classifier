@@ -1,3 +1,5 @@
-
-/data/test
-/data/train
+# Dataset
+/data
+/.pycache
+# Virtual Enviroment
+/trash_class
